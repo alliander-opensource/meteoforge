@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2025-2026 Contributors to the MeteoForge project
+# SPDX-License-Identifier: MPL-2.0
+
+name: Scan with SonarCloud
+description: Run a SonarCloud analysis using the Python 3.13 coverage report
+inputs:
+  github-token:
+    description: GitHub token used by SonarCloud for pull request decoration
+    required: true
+  sonar-token:
+    description: SonarCloud authentication token
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Check out repository history
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Download Python 3.13 coverage report
+      uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      with:
+        name: coverage-3.13
+        path: ./
+
+    - name: Run SonarCloud scan
+      uses: SonarSource/sonarqube-scan-action@22918119ff8e1ca75a623e15c8296b6ea4fbe28f # v8.2.1
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        SONAR_TOKEN: ${{ inputs.sonar-token }}

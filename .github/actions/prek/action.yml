@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2025-2026 Contributors to the MeteoForge project
+# SPDX-License-Identifier: MPL-2.0
+
+name: Run prek checks
+description: Run the repository's configured prek hooks against all tracked files
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version: "3.13"
+
+    - name: Set up Node.js
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: "24"
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@ae62891fec2bb8e7d6c99fc78c9fec3a63790f8d # v10.0.0
+      with:
+        version: "0.12.3"
+
+    - name: Install project development dependencies
+      shell: bash
+      run: uv sync --locked --group dev
+
+    - name: Run prek hooks
+      shell: bash
+      run: uv run --no-sync prek run --all-files --show-diff-on-failure
